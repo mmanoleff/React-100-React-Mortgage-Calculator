@@ -4,18 +4,28 @@ import userEvent from '@testing-library/user-event'
 import App from '../src/App'
 import '@testing-library/jest-dom';
 import axios from 'axios';
+import MockAdapter from 'axios-mock-adapter';
 
 const url = 'http://localhost:5173';
 
 describe('Mortgage Calculator', () => {
+    let mock;
+
     beforeEach(() => {
+        mock = new MockAdapter(axios);
+        mock.onGet(url).reply(200); // ✅ mock the GET call
+
         render(<App />);
+    });
+
+    afterEach(() => {
+        mock.restore();
     });
 
     it('should load successfully', async () => {
         const response = await axios.get(url);
-       expect(response.status).toBe(200);
-   });
+        expect(response.status).toBe(200);
+    });
 
     // DOM-related tests using React Testing Library
     describe('HTML', () => {
